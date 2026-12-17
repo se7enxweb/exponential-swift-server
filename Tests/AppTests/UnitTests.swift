@@ -154,6 +154,7 @@ final class CacheTests: XCTestCase {
         }
         let app = try await Application.make(.testing)
         app.redis.configuration = try RedisConfiguration(url: url)
+        try await app.asyncBoot()
         let cache = RedisCache(app: app, prefix: "expswift-test-\(UUID().uuidString):")
         await cache.set("a", entry(["c1"]))
         await cache.set("b", entry(["c2"]))

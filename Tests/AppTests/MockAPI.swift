@@ -56,9 +56,10 @@ final class MockSite: @unchecked Sendable {
         api.get("version") { request async throws -> Response in
             try await self.answer(request, key: "version", tags: [], object: [
                 "api": 1, "apiVersions": [1],
-                "openapi": ["href": "\(self.baseURL)/api/openapi.json", "version": "3.1.0"],
+                "openapi": ["url": "\(self.baseURL)/api/openapi.json", "version": "3.1.0", "hash": "mock00000000"],
                 "schemaHash": "mock00000000",
-                "graphql": ["href": "\(self.baseURL)/api/graphql", "enabled": false] as [String: Any],
+                "graphql": ["url": "\(self.baseURL)/api/graphql", "sdlUrl": "\(self.baseURL)/api/graphql/schema.graphql",
+                            "enabled": false] as [String: Any],
                 "kernel": "6.0.15", "siteaccess": "site", "classes": 3,
             ])
         }

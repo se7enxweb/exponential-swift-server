@@ -95,7 +95,8 @@ struct ErrorPageMiddleware: AsyncMiddleware {
             if request.url.path.hasPrefix("/bff/") || request.url.path.hasPrefix("/hooks/") {
                 let problem = ProblemBody(title: status.reasonPhrase, status: Int(status.code), detail: detail)
                 let response = Response(status: status)
-                try response.content.encode(problem, as: .init(type: "application", subType: "problem+json"))
+                try response.content.encode(problem, as: .json)
+                response.headers.contentType = HTTPMediaType(type: "application", subType: "problem+json")
                 return response
             }
             let context = ErrorContext(

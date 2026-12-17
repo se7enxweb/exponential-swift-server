@@ -58,7 +58,7 @@ final class MockSite: @unchecked Sendable {
                 "api": 1, "apiVersions": [1],
                 "openapi": ["href": "\(self.baseURL)/api/openapi.json", "version": "3.1.0"],
                 "schemaHash": "mock00000000",
-                "graphql": ["href": "\(self.baseURL)/api/graphql", "enabled": false],
+                "graphql": ["href": "\(self.baseURL)/api/graphql", "enabled": false] as [String: Any],
                 "kernel": "6.0.15", "siteaccess": "site", "classes": 3,
             ])
         }
@@ -168,16 +168,16 @@ final class MockSite: @unchecked Sendable {
                         "height": 900, "mimeType": "image/jpeg", "focalPoint": NSNull(),
                         "variations": [
                             ["alias": "original", "url": "\(base)/var/storage/images/hello.jpg", "width": 1600,
-                             "height": 900, "mimeType": "image/jpeg"],
+                             "height": 900, "mimeType": "image/jpeg"] as [String: Any],
                             ["alias": "large", "url": "\(base)/var/storage/images/hello_large.jpg", "width": 800,
-                             "height": 450, "mimeType": "image/jpeg"],
-                        ],
+                             "height": 450, "mimeType": "image/jpeg"] as [String: Any],
+                        ] as [Any],
                     ] as [String: Any],
                     "authors": [[
                         "id": 70, "remoteId": "person-70", "classIdentifier": "person", "name": "Jane Smith",
                         "mainLocationId": 72, "url": "\(base)/authors/jane", "href": "\(base)/api/content/v1/content/70",
-                    ]],
-                    "metadata": ["title": NSNull(), "description": "An article for the tests.", "keywords": [] as [Any]],
+                    ] as [String: Any]] as [Any],
+                    "metadata": ["title": NSNull(), "description": "An article for the tests.", "keywords": [] as [Any]] as [String: Any],
                 ])
         default:
             return nil

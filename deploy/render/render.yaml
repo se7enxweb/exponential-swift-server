@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A Render Blueprint: New > Blueprint, point it at your fork of this repository.
+services:
+  - type: web
+    name: exponential-swift-server
+    runtime: image
+    image:
+      url: ghcr.io/se7enxweb/exponential-swift-server:0.1.0
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: EXP_BASE_URL
+        value: https://demo.exponential.earth
+      - key: CACHE_TTL
+        value: "60"
+      - key: LOG_FORMAT
+        value: json
+      - key: PORT
+        value: "8080"
+      - key: EXP_WEBHOOK_SECRET
+        sync: false

@@ -47,7 +47,7 @@ public enum UpstreamError: Error, Sendable, Equatable {
 /// Every answer is stored with its ETag and its `X-Exponential-Cache-Tags`. A fresh entry is used as is; a stale one
 /// is revalidated with `If-None-Match` (a 304 refreshes it); when the site cannot be reached a stale entry is served.
 /// The webhook end point purges entries by the cache tags of a content event.
-public final class ContentGateway: Sendable {
+public final class ContentGateway: @unchecked Sendable {
     public let settings: Settings
     public let cache: any ResponseCache
     private let api: ExponentialClientAPIConfiguration
@@ -144,7 +144,10 @@ public final class ContentGateway: Sendable {
         do {
             response = try await request.execute()
         } catch {
-            return try await recover(from: error, key: key, cached: cached)
+            switch error {
+            case let .error(status, data, _, underlying):
+                return try await recover(status: status, data: data, underlying: underlying, key: key, cached: cached)
+            }
         }
 
         guard let body = response.bodyData else {
@@ -162,13 +165,8 @@ public final class ContentGateway: Sendable {
     }
 
     private func recover<T: Decodable & Sendable>(
-        from error: ErrorResponse, key: String, cached: CacheEntry?
+        status: Int, data: Data?, underlying: any Error, key: String, cached: CacheEntry?
     ) async throws(UpstreamError) -> Fetched<T> {
-        let status: Int, data: Data?, underlying: any Error
-        switch error {
-        case let .error(code, body, _, cause):
-            (status, data, underlying) = (code, body, cause)
-        }
         if status == 304, var entry = cached, let value = decode(T.self, entry.body) {
             entry.freshUntil = Date().addingTimeInterval(TimeInterval(settings.cacheTTL))
             await cache.set(key, entry)

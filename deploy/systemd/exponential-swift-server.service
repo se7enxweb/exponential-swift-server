@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A systemd unit for a built binary (swift build -c release) installed in /opt/exponential-swift-server
+# with its Public/ and Resources/ directories. Settings go into /etc/exponential-swift-server.env (mode 0600).
+#
+#   install -d /opt/exponential-swift-server
+#   cp .build/release/ExponentialSwiftServer /opt/exponential-swift-server/
+#   cp -R Public Resources /opt/exponential-swift-server/
+#   cp deploy/systemd/exponential-swift-server.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now exponential-swift-server
+
+[Unit]
+Description=exponential-swift-server (Exponential site renderer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/exponential-swift-server
+EnvironmentFile=-/etc/exponential-swift-server.env
+Environment=LOG_FORMAT=json
+ExecStart=/opt/exponential-swift-server/ExponentialSwiftServer serve --env production --hostname 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

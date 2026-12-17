@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# kubectl create secret generic exponential-swift-server --from-literal=EXP_WEBHOOK_SECRET=...
+# kubectl apply -f deploy/kubernetes/exponential-swift-server.yaml
+# With more than one replica, set REDIS_URL so that every pod shares the cache and a webhook purges all of them.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exponential-swift-server
+  labels: { app: exponential-swift-server }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: exponential-swift-server }
+  template:
+    metadata:
+      labels: { app: exponential-swift-server }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: ghcr.io/se7enxweb/exponential-swift-server:0.1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - { name: EXP_BASE_URL, value: "https://demo.exponential.earth" }
+            - { name: CACHE_TTL, value: "60" }
+            - { name: LOG_FORMAT, value: json }
+            # - { name: REDIS_URL, value: "redis://valkey:6379" }
+          envFrom:
+            - secretRef: { name: exponential-swift-server, optional: true }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 15
+            timeoutSeconds: 12
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: exponential-swift-server
+spec:
+  selector: { app: exponential-swift-server }
+  ports:
+    - port: 80
+      targetPort: 8080

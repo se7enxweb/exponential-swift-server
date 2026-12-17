@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The server with a Valkey cache shared by its instances. Start: docker compose up -d; then open http://localhost:8080.
+services:
+  web:
+    image: ghcr.io/se7enxweb/exponential-swift-server:0.1.0
+    # build: .            # or build from this checkout
+    ports:
+      - "8080:8080"
+    environment:
+      EXP_BASE_URL: https://demo.exponential.earth
+      REDIS_URL: redis://valkey:6379
+      CACHE_TTL: "60"
+      LOG_FORMAT: json
+      BRAND_NAME: Exponential
+      # EXP_WEBHOOK_SECRET: put the secret printed by exp:graphql:webhooks here (or in an .env file)
+    depends_on:
+      - valkey
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:8
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped

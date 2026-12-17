@@ -1,0 +1,30 @@
+#extend("base"):
+#export("body"):
+<h1>Search</h1>
+#if(view.query == ""):
+<p>Type a word into the search field above.</p>
+#else:
+<p class="count">#(view.pagination.total) results for “#(view.query)”</p>
+#if(count(view.items) > 0):
+<ul class="results">
+#for(item in view.items):
+  <li class="result">
+    <a href="#(item.href)">#(item.name)</a>
+    <span class="card-class">#(item.className)</span>
+    #if(item.intro):<p>#(item.intro)</p>#endif
+  </li>
+#endfor
+</ul>
+#if(view.pagination.pages > 1):
+<nav class="pager" aria-label="Pages">
+  #if(view.pagination.prev):<a rel="prev" href="#(view.pagination.prev)">Previous</a>#endif
+  <span>Page #(view.pagination.page) of #(view.pagination.pages)</span>
+  #if(view.pagination.next):<a rel="next" href="#(view.pagination.next)">Next</a>#endif
+</nav>
+#endif
+#else:
+<p>Nothing was found.</p>
+#endif
+#endif
+#endexport
+#endextend

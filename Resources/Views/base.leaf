@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#if(page.title != page.brand.name):#(page.title) · #endif#(page.brand.name)</title>
+#if(page.description):<meta name="description" content="#(page.description)">#endif
+<meta name="generator" content="exponential-swift-server #(page.version)">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+<a class="skip" href="\#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="/">
+      #if(page.brand.logoURL):<img class="brand-logo" src="#(page.brand.logoURL)" alt="" height="32">#endif
+      <span class="brand-name">#(page.brand.name)</span>
+    </a>
+    <p class="tagline">#(page.brand.tagline)</p>
+    <nav class="nav" aria-label="Main">
+      <a href="/">Home</a>
+      #if(page.brand.showAbout):<a href="/about">About</a>#endif
+    </nav>
+    <form class="search" action="/search" method="get" role="search">
+      <label class="sr-only" for="q">Search</label>
+      <input id="q" type="search" name="q" value="#(page.query)" placeholder="Search" maxlength="200">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<main id="main" class="wrap">
+#import("body")
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p>#(page.brand.footer) · Content from <a href="#(page.siteURL)/">#(page.siteURL)</a></p>
+  </div>
+</footer>
+</body>
+</html>

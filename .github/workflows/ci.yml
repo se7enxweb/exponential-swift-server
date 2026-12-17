@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Linux, in the official Swift 6 image; the Redis cache is tested against a Valkey service.
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    services:
+      valkey:
+        image: valkey/valkey:8
+    env:
+      REDIS_URL: redis://valkey:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: linux-swift6.0-${{ hashFiles('Package.resolved', 'Package.swift') }}
+      - run: swift build --build-tests
+      - run: swift test --skip-build
+      - run: swift build -c release
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: macos-${{ hashFiles('Package.resolved', 'Package.swift') }}
+      - run: swift --version
+      - run: swift build --build-tests
+      - run: swift test --skip-build
+
+  # The container image builds and answers /healthz (it is pushed by the release workflow only).
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: exponential-swift-server:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: The image starts and answers
+        run: |
+          docker run -d --name app -p 8080:8080 exponential-swift-server:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/healthz
+          curl -fsS -o /dev/null -w '%{http_code} /css/site.css\n' http://127.0.0.1:8080/css/site.css
+          docker logs app

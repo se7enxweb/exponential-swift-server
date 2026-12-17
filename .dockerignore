@@ -1,0 +1,6 @@
+.build/
+.swiftpm/
+.git/
+.github/
+deploy/
+*.md

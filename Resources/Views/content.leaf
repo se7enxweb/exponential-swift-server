@@ -1,0 +1,58 @@
+#extend("base"):
+#export("body"):
+#if(count(view.breadcrumbs) > 0):
+<nav class="breadcrumbs" aria-label="Breadcrumbs">
+  <ol>
+  #for(crumb in view.breadcrumbs):
+    #if(crumb.href != ""):<li><a href="#(crumb.href)">#(crumb.name)</a></li>#else:<li aria-current="page">#(crumb.name)</li>#endif
+  #endfor
+  </ol>
+</nav>
+#endif
+<article class="content content-#(view.item.classIdentifier)">
+  <header class="content-header">
+    <p class="kicker">#(view.item.className)#if(!isHome): · <time>#(view.item.publishedText)</time>#endif</p>
+    <h1>#(view.item.name)</h1>
+  </header>
+  #for(field in view.fields):
+    #if(field.kind == "image"):
+    <figure class="field field-image">
+      <img src="#(field.image.url)" alt="#(field.image.alt)" loading="lazy" decoding="async">
+      #if(field.image.alt != ""):<figcaption>#(field.image.alt)</figcaption>#endif
+    </figure>
+    #elseif(field.kind == "richtext"):
+    <div class="field field-richtext field-#(field.identifier)">#unsafeHTML(field.html)</div>
+    #elseif(field.kind == "relations"):
+    <ul class="field field-relations">
+      #for(link in field.links):<li><a href="#(link.href)">#(link.name)</a></li>#endfor
+    </ul>
+    #endif
+  #endfor
+</article>
+#if(count(view.children) > 0):
+<section class="children" aria-label="In this section">
+  <h2>#if(isHome):Latest#else:In this section#endif</h2>
+  <ul class="cards">
+  #for(child in view.children):
+    <li class="card">
+      <a href="#(child.href)">
+        #if(child.image):<img src="#(child.image.url)" alt="#(child.image.alt)" loading="lazy" decoding="async">#endif
+        <span class="card-class">#(child.className)</span>
+        <span class="card-title">#(child.name)</span>
+        #if(child.intro):<span class="card-intro">#(child.intro)</span>#endif
+      </a>
+    </li>
+  #endfor
+  </ul>
+  #if(view.pagination.pages > 1):
+  <nav class="pager" aria-label="Pages">
+    #if(view.pagination.prev):<a rel="prev" href="#(view.pagination.prev)">Previous</a>#endif
+    <span>Page #(view.pagination.page) of #(view.pagination.pages)</span>
+    #if(view.pagination.next):<a rel="next" href="#(view.pagination.next)">Next</a>#endif
+  </nav>
+  #endif
+</section>
+#endif
+<p class="source"><a href="#(view.item.siteURL)">View on the site</a></p>
+#endexport
+#endextend

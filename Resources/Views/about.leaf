@@ -1,0 +1,32 @@
+#extend("base"):
+#export("body"):
+<article class="content about">
+  <h1>About #(page.brand.name)</h1>
+  <p>This site is rendered by <a href="https://github.com/se7enxweb/exponential-swift-server">exponential-swift-server</a>
+  #(page.version), a Swift server (Vapor and Leaf) that reads the content of an Exponential site through its content
+  REST API with the Swift client <a href="https://github.com/se7enxweb/exponentialcms-client-swift">exponentialcms-client-swift</a>.</p>
+
+  <h2>Documentation</h2>
+  <ul class="links">
+  #for(link in documentation):
+    <li><a href="#(link.url)">#(link.name)</a> — #(link.description)</li>
+  #endfor
+  </ul>
+
+  <h2>App demos</h2>
+  <ul class="links">
+  #for(link in demos):
+    <li><a href="#(link.url)">#(link.name)</a> — #(link.description)</li>
+  #endfor
+  </ul>
+
+  <h2>This server</h2>
+  <dl class="facts">
+    <dt>Content from</dt><dd><a href="#(page.siteURL)/">#(page.siteURL)</a></dd>
+    #if(kernel):<dt>Exponential</dt><dd>#(kernel)#if(siteaccess): (siteaccess #(siteaccess))#endif</dd>#endif
+    <dt>Cache</dt><dd>#(cache), answers fresh for #(cacheTTL) s, then revalidated with their ETag</dd>
+    <dt>Server</dt><dd>exponential-swift-server #(page.version)</dd>
+  </dl>
+</article>
+#endexport
+#endextend

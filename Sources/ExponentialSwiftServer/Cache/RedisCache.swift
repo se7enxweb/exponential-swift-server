@@ -54,8 +54,8 @@ public final class RedisCache: ResponseCache, @unchecked Sendable {
         var keys = Set<String>()
         do {
             for tag in tags {
-                let members = try await app.redis.smembers(of: tagKey(tag)).get()
-                keys.formUnion(members.compactMap(\.string))
+                let members = try await app.redis.smembers(of: tagKey(tag)).map { $0.compactMap(\.string) }.get()
+                keys.formUnion(members)
             }
             var doomed = keys.map(entryKey)
             doomed.append(contentsOf: tags.map(tagKey))
@@ -70,7 +70,7 @@ public final class RedisCache: ResponseCache, @unchecked Sendable {
 
     public func purgeAll() async {
         do {
-            let members = try await app.redis.smembers(of: allKey).get().compactMap(\.string)
+            let members = try await app.redis.smembers(of: allKey).map { $0.compactMap(\.string) }.get()
             var doomed = members.map(entryKey)
             doomed.append(allKey)
             for chunk in stride(from: 0, to: doomed.count, by: 500) {

@@ -101,10 +101,7 @@ struct ErrorPageMiddleware: AsyncMiddleware {
             let context = ErrorContext(
                 page: PageContext.make(request, title: status.reasonPhrase),
                 status: Int(status.code), title: status.reasonPhrase, detail: detail)
-            let view = try await request.view.render("error", context)
-            let response = try await view.encodeResponse(for: request)
-            response.status = status
-            return response
+            return htmlResponse(try await request.view.render("error", context), status: status)
         }
     }
 
@@ -141,4 +138,11 @@ struct ErrorContext: Encodable {
     var status: Int
     var title: String
     var detail: String?
+}
+
+/// A rendered template as an HTML answer.
+func htmlResponse(_ view: View, status: HTTPResponseStatus = .ok) -> Response {
+    var headers = HTTPHeaders()
+    headers.contentType = .html
+    return Response(status: status, headers: headers, body: .init(buffer: view.data))
 }

@@ -93,7 +93,7 @@ func routes(_ app: Application) throws {
         let answer = try await request.application.pages.searchPage(query: String(query.prefix(200)), page: page)
         let title = answer.value.query.isEmpty ? "Search" : "Search: \(answer.value.query)"
         let context = SearchContext(page: .make(request, title: title, query: answer.value.query), view: answer.value)
-        let response = try await request.view.render("search", context).encodeResponse(for: request)
+        let response = htmlResponse(try await request.view.render("search", context))
         return withCache(answer.status, response)
     }
 
@@ -109,7 +109,7 @@ func routes(_ app: Application) throws {
             cache: request.application.pages.gateway.cache.kind,
             cacheTTL: settings.cacheTTL
         )
-        return try await request.view.render("about", context).encodeResponse(for: request)
+        return htmlResponse(try await request.view.render("about", context))
     }
 
     app.get("brand.css") { request -> Response in
@@ -248,7 +248,7 @@ private func renderContent(_ request: Request, _ answer: Fetched<ExpContent>, is
         view: built.value,
         isHome: isHome
     )
-    let response = try await request.view.render("content", context).encodeResponse(for: request)
+    let response = htmlResponse(try await request.view.render("content", context))
     return withCache(built.status, response)
 }
 

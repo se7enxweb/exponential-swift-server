@@ -70,7 +70,7 @@ public final class ContentGateway: @unchecked Sendable {
             apiResponseQueue: DispatchQueue(label: "exponential-swift-server.client", attributes: .concurrent)
         )
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .formatted(OpenISO8601DateFormatter())
+        decoder.dateDecodingStrategy = .formatted(CodableHelper().dateFormatter)
         self.decoder = decoder
         keyPrefix = "\(settings.baseURL)|\(settings.language ?? "-")|\(settings.imageAliases ?? "-")|"
     }
